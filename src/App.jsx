@@ -361,8 +361,8 @@ function CustomCursor() {
    PRELOADER
    ───────────────────────────────────────────── */
 function Preloader({ onComplete, videoReady }) {
-  const [fadeOut, setFadeOut] = useState(false)
   const [minTimePassed, setMinTimePassed] = useState(false)
+  const fadeOut = minTimePassed && videoReady
 
   // Minimum animation time (2s for the ring + brand to play)
   useEffect(() => {
@@ -370,13 +370,11 @@ function Preloader({ onComplete, videoReady }) {
     return () => clearTimeout(t)
   }, [])
 
-  // Dismiss when BOTH minimum time has passed AND video is ready
   useEffect(() => {
-    if (minTimePassed && videoReady && !fadeOut) {
-      setFadeOut(true)
-      setTimeout(onComplete, 800)
-    }
-  }, [minTimePassed, videoReady, fadeOut, onComplete])
+    if (!fadeOut) return
+    const timer = setTimeout(onComplete, 800)
+    return () => clearTimeout(timer)
+  }, [fadeOut, onComplete])
 
   return (
     <div className={`preloader ${fadeOut ? 'fade-out' : ''}`} role="status" aria-label="Loading Olivia Beauty Salon">
@@ -468,63 +466,48 @@ function Header({ onBook }) {
 }
 
 /* ─────────────────────────────────────────────
-   HERO
+   VIDEO BACKGROUND
    ───────────────────────────────────────────── */
-function Hero({ onBook, onVideoReady }) {
+function VideoBackground({ onReady }) {
   const videoRef = useRef(null)
 
-  // Notify parent when video can play
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
-
-    const handleCanPlay = () => {
-      video.play().catch(() => {})
-      if (onVideoReady) onVideoReady()
+    // Retry on the first tap or click if the browser blocked muted autoplay.
+    const resume = () => {
+      if (video.paused) video.play().catch(() => {})
     }
-
-    // If video is already ready (cached)
-    if (video.readyState >= 3) {
-      handleCanPlay()
-    } else {
-      video.addEventListener('canplay', handleCanPlay, { once: true })
-    }
-
-    // Fallback: if video takes too long (e.g. slow network), dismiss after 6s
-    const fallbackTimer = setTimeout(() => {
-      if (onVideoReady) onVideoReady()
-    }, 6000)
-
-    // Mobile interaction listeners to force play
-    const handleInteraction = () => {
-      video.play()
-        .then(() => {
-          window.removeEventListener('touchstart', handleInteraction)
-          window.removeEventListener('scroll', handleInteraction)
-          window.removeEventListener('click', handleInteraction)
-        })
-        .catch(() => {})
-    }
-
-    window.addEventListener('touchstart', handleInteraction, { passive: true })
-    window.addEventListener('scroll', handleInteraction, { passive: true })
-    window.addEventListener('click', handleInteraction, { passive: true })
-
-    return () => {
-      clearTimeout(fallbackTimer)
-      video.removeEventListener('canplay', handleCanPlay)
-      window.removeEventListener('touchstart', handleInteraction)
-      window.removeEventListener('scroll', handleInteraction)
-      window.removeEventListener('click', handleInteraction)
-    }
-  }, [onVideoReady])
+    window.addEventListener('pointerup', resume, { once: true })
+    return () => window.removeEventListener('pointerup', resume)
+  }, [])
 
   return (
+    <>
+      <video
+        ref={videoRef}
+        className="background-video"
+        src="/home.mp4"
+        poster="/hero_salon.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        onCanPlay={onReady}
+        onError={onReady}
+      />
+      <div className="background-overlay" aria-hidden="true" />
+    </>
+  )
+}
+
+/* ─────────────────────────────────────────────
+   HERO
+   ───────────────────────────────────────────── */
+function Hero({ onBook }) {
+  return (
     <section className="hero" id="home">
-      <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster="/hero_salon.jpg" className="hero-video">
-        <source src="/home.mp4" type="video/mp4" />
-      </video>
-      <div className="hero-overlay"></div>
       <div className="container hero-container">
         <div className="hero-split">
           <div className="hero-split-left">
@@ -1294,6 +1277,13 @@ export default function App() {
     setInitialBookingService(null)
   }
 
+  // Let the poster stand in if the video is slow to buffer.
+  useEffect(() => {
+    if (videoReady) return
+    const timer = setTimeout(() => setVideoReady(true), 6000)
+    return () => clearTimeout(timer)
+  }, [videoReady])
+
   // Prevent background scroll when preloader or modal is active
   useEffect(() => {
     document.body.style.overflow = (loading || bookingModalOpen) ? 'hidden' : ''
@@ -1302,14 +1292,14 @@ export default function App() {
 
   return (
     <>
+      <VideoBackground onReady={handleVideoReady} />
       <CustomCursor />
       {loading && <Preloader onComplete={handlePreloaderDone} videoReady={videoReady} />}
 
-      {/* Hero renders immediately (behind preloader) so video can buffer */}
       <div style={{ opacity: loading ? 0 : 1, transition: 'opacity 0.6s ease' }}>
         <Header onBook={handleOpenBooking} />
         <main>
-          <Hero onBook={handleOpenBooking} onVideoReady={handleVideoReady} />
+          <Hero onBook={handleOpenBooking} />
           <MarqueeStrip />
           <Services onBook={handleOpenBooking} />
           <About />

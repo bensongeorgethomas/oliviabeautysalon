@@ -320,6 +320,35 @@
 }
 
 /* =====================================================
+   FIXED VIDEO BACKGROUND
+   ===================================================== */
+#root {
+  isolation: isolate;
+}
+
+.background-video,
+.background-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.background-video {
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  /* Keep the crop stable as mobile browser controls collapse. */
+  min-height: 100lvh;
+  object-fit: cover;
+  background: var(--charcoal);
+}
+
+.background-overlay {
+  z-index: -1;
+  background: rgba(10, 10, 10, 0.25);
+}
+
+/* =====================================================
    HERO
    ===================================================== */
 .hero {
@@ -329,34 +358,7 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  background-color: transparent;
-}
-
-.hero-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -2;
-}
-
-.hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to right, rgba(10, 10, 10, 0.75) 30%, rgba(10, 10, 10, 0.25) 100%);
-  z-index: -1;
-  pointer-events: none;
-}
-
-@media (max-width: 900px) {
-  .hero-overlay {
-    background: rgba(10, 10, 10, 0.65);
-  }
+  background: linear-gradient(to right, rgba(10, 10, 10, 0.67) 30%, transparent);
 }
 
 .hero-container {
@@ -388,7 +390,11 @@
 }
 
 @media (max-width: 900px) {
-  .hero { min-height: 900px; padding-top: 100px; }
+  .hero {
+    min-height: 900px;
+    padding-top: 100px;
+    background: rgba(10, 10, 10, 0.53);
+  }
   .hero-split {
     flex-direction: column-reverse;
     justify-content: center;
@@ -518,7 +524,7 @@
    MARQUEE STRIP
    ===================================================== */
 .marquee-strip {
-  background: var(--charcoal);
+  background: rgba(44, 44, 44, 0.8);
   padding: 18px 0;
   overflow: hidden;
 }
@@ -561,7 +567,12 @@
    ===================================================== */
 .services {
   padding: var(--section-pad) 0;
-  background: var(--white);
+  /* Keep the heading legible and show more of the video between cards. */
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.82) 380px,
+    rgba(255, 255, 255, 0.46) 560px calc(100% - 180px),
+    rgba(250, 250, 247, 0.84)
+  );
 }
 
 .services-header {
@@ -576,7 +587,7 @@
 }
 
 .service-card {
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.82);
   border: 1px solid var(--gold-border);
   padding: 48px 36px;
   text-align: center;
@@ -662,7 +673,7 @@
    ===================================================== */
 .about {
   padding: var(--section-pad) 0;
-  background: var(--cream);
+  background: rgba(250, 250, 247, 0.84);
   position: relative;
   overflow: hidden;
 }
@@ -811,7 +822,11 @@
    ===================================================== */
 .testimonials {
   padding: var(--section-pad) 0;
-  background: var(--white);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.82) 220px,
+    rgba(255, 255, 255, 0.46) 420px calc(100% - 160px),
+    rgba(245, 240, 232, 0.84)
+  );
 }
 
 .testimonials-header {
@@ -821,12 +836,12 @@
 
 .testimonials-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 30px;
 }
 
 .testimonial-card {
-  background: var(--cream);
+  background: rgba(250, 250, 247, 0.82);
   border: 1px solid var(--gold-border);
   padding: 40px 36px;
   position: relative;
@@ -904,7 +919,10 @@
    ===================================================== */
 .gallery-strip {
   padding: var(--section-pad) 0;
-  background: var(--cream-deep);
+  background: linear-gradient(
+    rgba(245, 240, 232, 0.84) 220px,
+    rgba(245, 240, 232, 0.46) 420px
+  );
 }
 
 .gallery-header {
@@ -975,7 +993,7 @@
    ===================================================== */
 .booking-banner {
   padding: 90px 0;
-  background: var(--charcoal);
+  background: rgba(10, 10, 10, 0.58);
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -1066,7 +1084,7 @@
    FOOTER
    ===================================================== */
 .site-footer {
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.86);
   border-top: 1px solid var(--gold-border);
   padding-top: 80px;
 }
