@@ -463,13 +463,11 @@
 
 .hero .btn-outline {
   color: var(--white);
-  border-color: rgba(255, 255, 255, 0.4);
+  --btn-border-color: rgba(255, 255, 255, 0.4);
 }
 
 .hero .btn-outline:hover {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--white);
+  --btn-border-color: var(--gold);
 }
 
 .hero-cta {
@@ -477,6 +475,10 @@
   gap: 20px;
   flex-wrap: wrap;
   animation: fadeUp 0.8s ease 0.9s both;
+}
+
+@media (max-width: 360px) {
+  .hero-cta .btn { padding-inline: 24px; }
 }
 
 .hero-scroll {
@@ -1547,20 +1549,18 @@ a.footer-contact-text:hover {
 }
 
 .btn-outline-gold {
-  background: transparent;
-  border: 1px solid var(--gold);
+  --btn-border-width: 1px;
+  --btn-border-color: var(--gold);
   color: var(--charcoal);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
   padding: 10px 16px;
-  transition: all 0.3s ease;
-  cursor: pointer;
 }
 
 .btn-outline-gold:hover {
-  background: var(--gold);
+  --btn-bg: var(--gold);
   color: var(--white);
 }
 
@@ -1617,6 +1617,12 @@ a.footer-contact-text:hover {
 
 .booking-selected-meta {
   flex-grow: 1;
+}
+
+@media (max-width: 380px) {
+  .booking-selected-card { flex-wrap: wrap; }
+  .booking-selected-meta { flex: 1; }
+  .booking-selected-card .btn-outline-gold { width: 100%; }
 }
 
 .booking-selected-tag {
@@ -1724,9 +1730,9 @@ a.footer-contact-text:hover {
 }
 
 .btn-google-cal {
-  background: #1a73e8;
+  --btn-bg: #1a73e8;
+  --btn-border-width: 0px;
   color: #ffffff;
-  border: none;
   padding: 13px 22px;
   font-size: 12px;
   font-weight: 600;
@@ -1735,14 +1741,9 @@ a.footer-contact-text:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  border-radius: 2px;
 }
 
 .btn-google-cal:hover {
-  background: #1557b0;
-  box-shadow: 0 4px 16px rgba(26, 115, 232, 0.35);
-  transform: translateY(-1px);
-  color: #ffffff;
+  --btn-bg: #1557b0;
+  --btn-shadow: 0 4px 16px rgba(26, 115, 232, 0.35);
 }

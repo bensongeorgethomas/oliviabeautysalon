@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import './App.css'
+import { MagneticButton } from './components/magnetic-button'
 import { trackEvent } from './analytics'
 
 const trackNavigationClick = (section, navigationLocation) => {
@@ -296,27 +297,10 @@ function CustomCursor() {
       mouseX = e.clientX
       mouseY = e.clientY
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`
-
-      // Magnetic pull for buttons
-      const btn = e.target.closest('.btn')
-      if (btn) {
-        const rect = btn.getBoundingClientRect()
-        const centerX = rect.left + rect.width / 2
-        const centerY = rect.top + rect.height / 2
-        const pullX = (mouseX - centerX) * 0.2
-        const pullY = (mouseY - centerY) * 0.2
-        btn.style.transform = `translate3d(${pullX}px, ${pullY}px, 0)`
-        btn.dataset.magnetized = 'true'
-      } else {
-        document.querySelectorAll('.btn[data-magnetized="true"]').forEach(b => {
-          b.style.transform = 'translate3d(0, 0, 0)'
-          b.dataset.magnetized = 'false'
-        })
-      }
     }
 
     const onMouseOver = (e) => {
-      const target = e.target.closest('button, a, .magnetic-target, input, select, textarea, .gallery-item')
+      const target = e.target.closest('button, a, input, select, textarea, .gallery-item')
       if (target) {
         isHovering = true
         cursor.classList.add('hover')
@@ -342,10 +326,6 @@ function CustomCursor() {
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('mouseover', onMouseOver)
       cancelAnimationFrame(animationFrameId)
-      document.querySelectorAll('.btn[data-magnetized="true"]').forEach(b => {
-        b.style.transform = 'translate3d(0, 0, 0)'
-        b.dataset.magnetized = 'false'
-      })
     }
   }, [])
 
@@ -434,9 +414,9 @@ function Header({ onBook }) {
               {s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
-          <button className="btn btn-gold btn-book" onClick={() => onBook('header_desktop_book')}>
+          <MagneticButton className="btn btn-gold btn-book" onClick={() => onBook('header_desktop_book')}>
             Book Appointment
-          </button>
+          </MagneticButton>
         </nav>
 
         <button
@@ -456,9 +436,9 @@ function Header({ onBook }) {
               {s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
-          <button className="btn btn-gold" onClick={() => { setMobileOpen(false); onBook('header_mobile_book') }}>
+          <MagneticButton className="btn btn-gold" onClick={() => { setMobileOpen(false); onBook('header_mobile_book') }}>
             Book Appointment
-          </button>
+          </MagneticButton>
         </div>
       )}
     </header>
@@ -531,11 +511,11 @@ function Hero({ onBook }) {
                 A sanctuary of elegance where expert artistry meets pure luxury. We craft bespoke beauty experiences tailored to reveal your most radiant self.
               </p>
               <div className="hero-cta">
-                <button className="btn btn-gold" onClick={() => onBook('hero_book_button')}>
+                <MagneticButton className="btn btn-gold" onClick={() => onBook('hero_book_button')}>
                   Book an Appointment
                   <Icon.ArrowRight />
-                </button>
-                <button
+                </MagneticButton>
+                <MagneticButton
                   className="btn btn-outline"
                   onClick={() => {
                     trackNavigationClick('services', 'hero_explore_services')
@@ -544,7 +524,7 @@ function Hero({ onBook }) {
                   }}
                 >
                   Explore Services
-                </button>
+                </MagneticButton>
               </div>
             </div>
           </div>
@@ -652,10 +632,10 @@ function Services({ onBook }) {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: '56px' }}>
-          <button className="btn btn-gold" onClick={() => onBook('services_book_treatment')}>
+          <MagneticButton className="btn btn-gold" onClick={() => onBook('services_book_treatment')}>
             Book Your Treatment
             <Icon.ArrowRight />
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </section>
@@ -818,10 +798,10 @@ function BookingBanner({ onBook }) {
         <p className="booking-banner-sub">
           Secure your appointment with our expert team. We look forward to welcoming you into our world of refined luxury.
         </p>
-        <button className="btn btn-gold" onClick={() => onBook('booking_banner')}>
+        <MagneticButton className="btn btn-gold" onClick={() => onBook('booking_banner')}>
           Book Your Appointment
           <Icon.ArrowRight />
-        </button>
+        </MagneticButton>
       </div>
     </section>
   )
@@ -942,9 +922,9 @@ function Footer({ onBook }) {
               ))}
             </div>
             <div style={{ marginTop: '28px' }}>
-              <button className="btn btn-gold" onClick={() => onBook('footer_book_now')} style={{ width: '100%', justifyContent: 'center', padding: '12px 20px', fontSize: '11px' }}>
+              <MagneticButton className="btn btn-gold" onClick={() => onBook('footer_book_now')} style={{ width: '100%', justifyContent: 'center', padding: '12px 20px', fontSize: '11px' }}>
                 Book Now
-              </button>
+              </MagneticButton>
             </div>
           </div>
         </div>
@@ -1086,18 +1066,18 @@ function BookingModal({ onClose, initialService = null }) {
             </div>
 
             <div className="booking-success-actions">
-              <a 
-                href={getGoogleCalendarUrl()} 
-                target="_blank" 
-                rel="noopener noreferrer" 
+              <MagneticButton
+                href={getGoogleCalendarUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-google-cal"
               >
                 <Icon.GoogleCalendar />
                 <span>Open Google Calendar Again</span>
-              </a>
-              <button className="btn btn-gold" onClick={onClose}>
+              </MagneticButton>
+              <MagneticButton className="btn btn-gold" onClick={onClose}>
                 Done
-              </button>
+              </MagneticButton>
             </div>
           </div>
         ) : view === 'tiles' ? (
@@ -1141,8 +1121,8 @@ function BookingModal({ onClose, initialService = null }) {
                     </div>
                     <p className="booking-tile-desc">{tile.desc}</p>
                     <div className="booking-tile-actions">
-                      <button 
-                        type="button" 
+                      <MagneticButton
+                        type="button"
                         className="btn btn-gold booking-tile-btn-book"
                         onClick={(e) => {
                           e.stopPropagation()
@@ -1151,7 +1131,7 @@ function BookingModal({ onClose, initialService = null }) {
                       >
                         <span>Select & Book</span>
                         <Icon.ArrowRight />
-                      </button>
+                      </MagneticButton>
                     </div>
                   </div>
                 </div>
@@ -1182,14 +1162,14 @@ function BookingModal({ onClose, initialService = null }) {
                   <h4 className="booking-selected-name">{selectedTile.name}</h4>
                   <span style={{ fontSize: '11px', color: 'var(--charcoal-light)' }}>{selectedTile.tag}</span>
                 </div>
-                <button 
-                  type="button" 
-                  className="btn-outline-gold" 
+                <MagneticButton
+                  type="button"
+                  className="btn-outline-gold"
                   style={{ padding: '6px 14px', fontSize: '11px' }}
                   onClick={() => setView('tiles')}
                 >
                   Change Ritual
-                </button>
+                </MagneticButton>
               </div>
             ) : null}
 
@@ -1221,7 +1201,7 @@ function BookingModal({ onClose, initialService = null }) {
                 {errors.email && <span style={{ fontSize: 12, color: '#c0392b', marginTop: 4, display: 'block' }}>{errors.email}</span>}
               </div>
 
-              <button
+              <MagneticButton
                 type="submit"
                 className="btn btn-gold"
                 style={{ width: '100%', justifyContent: 'center', marginTop: '14px', padding: '15px 24px', fontSize: '13px' }}
@@ -1239,7 +1219,7 @@ function BookingModal({ onClose, initialService = null }) {
                     <Icon.GoogleCalendar /> Confirm Appointment <Icon.ArrowRight />
                   </>
                 )}
-              </button>
+              </MagneticButton>
               <p style={{ textAlign: 'center', fontSize: '12px', color: 'var(--charcoal-light)', marginTop: '12px', marginBottom: 0 }}>
                 You will be redirected to Google Calendar to select your date and time.
               </p>
